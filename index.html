@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Nia Sadrzadeh</title>
+  <meta name="description" content="Portfolio of Nia Sadrzadeh.">
+  <meta name="theme-color" content="#E9E9E7">
+  <script src="js/sky.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-view="landing">
+
+  <!-- The void: an infinite, pannable, zoomable field of projects -->
+  <div id="void" aria-label="Projects">
+    <div id="world"></div>
+  </div>
+
+  <!-- Landing -->
+  <main id="landing">
+    <div class="landing-text">
+      <p class="name">NIA SADRZADEH</p>
+      <a href="#about">ABOUT</a>
+      <a href="#contact">CONTACT</a>
+      <a href="#void" id="enter" class="enter">PAN TO SEE WORK</a>
+    </div>
+  </main>
+
+  <!-- Top navigation (void / list / pages) -->
+  <header id="nav">
+    <nav class="nav-left">
+      <a href="#" class="nav-name">NIA SADRZADEH</a>
+      <a href="#about">ABOUT</a>
+      <a href="#contact">CONTACT</a>
+    </nav>
+    <div class="nav-right">
+      <div class="clock">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 1.5a6.5 6.5 0 1 0 4 11.6A7 7 0 0 1 10.5 1.5z" fill="currentColor"/></svg>
+        <span class="loc">BOSTON, MA</span><span class="time" data-time></span>
+      </div>
+      <a href="#list" id="view-toggle" class="pill">LIST VIEW</a>
+    </div>
+  </header>
+
+  <!-- Clock shown on landing (and bottom of phones) -->
+  <div id="clock-bottom">
+    <div class="clock">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 1.5a6.5 6.5 0 1 0 4 11.6A7 7 0 0 1 10.5 1.5z" fill="currentColor"/></svg>
+      <span class="loc">BOSTON, MA</span><span class="time" data-time></span>
+    </div>
+  </div>
+
+  <!-- List view -->
+  <section id="list-view" aria-label="Project list">
+    <ul id="list"></ul>
+  </section>
+
+  <!-- About -->
+  <section id="page-about" class="page" aria-label="About">
+    <div class="page-inner">
+      <h1 class="hand">About</h1>
+      <p>Hi, I'm Nia Sadrzadeh. This is placeholder text &mdash; replace it with your own introduction.</p>
+      <p>Say a little about your work, what you care about, and what you're looking for.</p>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="page-contact" class="page" aria-label="Contact">
+    <div class="page-inner">
+      <h1 class="hand">Contact</h1>
+      <p><a href="mailto:you@example.com">you@example.com</a></p>
+      <p><a href="#" rel="noopener">Instagram</a><br><a href="#" rel="noopener">LinkedIn</a><br><a href="#" rel="noopener">GitHub</a></p>
+    </div>
+  </section>
+
+  <!-- Project pop-up -->
+  <div id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="m-title">
+    <button id="m-close" class="pill" type="button">CLOSE</button>
+    <div class="m-panel">
+      <div class="m-media"><img id="m-img" alt=""></div>
+      <div class="m-text">
+        <h2 id="m-title" class="hand"></h2>
+        <dl class="m-meta">
+          <div><dt>YEAR</dt><dd id="m-year"></dd></div>
+          <div><dt>ROLE</dt><dd id="m-role"></dd></div>
+          <div><dt>TOOLS</dt><dd id="m-tools"></dd></div>
+        </dl>
+        <p id="m-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Atmosphere: tree shadows -->
+  <div id="shadows" aria-hidden="true"><div id="sh-a"></div><div id="sh-b"></div></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/shadows.js"></script>
+  <script src="js/void.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

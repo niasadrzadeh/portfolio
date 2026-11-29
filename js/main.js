@@ -1,0 +1,86 @@
+(function () {
+  var body = document.body, html = document.documentElement;
+  var VIEWS = ['landing', 'void', 'list', 'about', 'contact'];
+  var projects = window.PROJECTS;
+  var $ = function (s) { return document.querySelector(s); };
+
+  // ---------- views ----------
+  var toggle = $('#view-toggle');
+  var booted = false;
+  function setView(v, fromHash, noIntro) {
+    if (VIEWS.indexOf(v) < 0) v = 'landing';
+    var prev = body.dataset.view;
+    if (v === prev && fromHash && booted) return;
+    closeProject(true);
+    body.dataset.view = v;
+    window.Void.setActive(v === 'void' || v === 'landing', v === 'landing');
+    if (v === 'void' && prev === 'landing' && !noIntro) window.Void.intro();
+    if (v === 'landing' && prev !== 'landing') window.Void.home();
+    toggle.textContent = v === 'void' ? 'LIST VIEW' : 'VOID VIEW';
+    toggle.setAttribute('href', v === 'void' ? '#list' : '#void');
+    document.title = (v === 'landing' ? '' : v.charAt(0).toUpperCase() + v.slice(1) + ' · ') + 'Nia Sadrzadeh';
+    if (!fromHash) { var h = v === 'landing' ? '' : v; if (location.hash.slice(1) !== h) history.pushState(null, '', h ? '#' + h : location.pathname + location.search); }
+    $('#list-view').toggleAttribute('inert', v !== 'list');
+  }
+  function route() { setView(location.hash.slice(1) || 'landing', true); }
+  window.addEventListener('hashchange', route);
+  window.addEventListener('popstate', route);
+
+  // Use our own handler for in-page links so the URL stays tidy.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var h = a.getAttribute('href').slice(1);
+    if (VIEWS.indexOf(h) >= 0 || h === '') { e.preventDefault(); setView(h || 'landing'); }
+  });
+
+  // ---------- clock: always the visitor's own local time ----------
+  var timeFmt = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+  function tzLabel() {
+    try {
+      var p = new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' }).formatToParts(new Date());
+      return p.filter(function (x) { return x.type === 'timeZoneName'; })[0].value.toUpperCase();
+    } catch (e) { return ''; }
+  }
+  function tick() {
+    var txt = timeFmt.format(new Date()).replace(/\u202f/g, ' ');
+    document.querySelectorAll('[data-time]').forEach(function (n) { n.textContent = txt; });
+    var tz = tzLabel();
+    document.querySelectorAll('.clock .loc').forEach(function (n) { n.textContent = tz; });
+  }
+  tick(); setInterval(tick, 10000);
+
+  // ---------- list view ----------
+  var list = $('#list');
+  projects.forEach(function (p) {
+    var li = document.createElement('li');
+    li.innerHTML = '<button type="button" data-slug="' + p.slug + '"><span>' + p.title.toUpperCase() + '</span><span>' + p.year + '</span></button>';
+    list.appendChild(li);
+  });
+  list.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) openProject(b.dataset.slug); });
+
+  // ---------- project pop-up ----------
+  var modal = $('#modal'), lastFocus = null;
+  function openProject(slug) {
+    var p = projects.find(function (x) { return x.slug === slug; }); if (!p) return;
+    lastFocus = document.activeElement;
+    $('#m-img').src = p.image; $('#m-img').alt = p.title;
+    $('#m-title').textContent = p.title; $('#m-year').textContent = p.year;
+    $('#m-role').textContent = p.role || ''; $('#m-tools').textContent = p.tools || '';
+    $('#m-desc').textContent = p.desc || '';
+    modal.setAttribute('aria-hidden', 'false'); body.classList.add('modal-open');
+    modal.scrollTop = 0; $('#m-close').focus({ preventScroll: true });
+  }
+  function closeProject(quiet) {
+    if (!body.classList.contains('modal-open')) return;
+    modal.setAttribute('aria-hidden', 'true'); body.classList.remove('modal-open');
+    if (!quiet && lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  }
+  window.Void.onOpen(openProject);
+  window.Void.onEnter(function () { setView('void', false, true); });
+  $('#m-close').addEventListener('click', function () { closeProject(); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeProject(); });
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeProject(); });
+
+  route(); booted = true;
+})();
