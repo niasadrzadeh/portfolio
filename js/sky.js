@@ -32,6 +32,9 @@
     'US/Eastern': [40.7, -74.0], 'US/Central': [41.9, -87.6], 'US/Mountain': [39.7, -105.0], 'US/Pacific': [34.05, -118.2]
   };
 
+  // Hold the sky at one moment for every visitor and time of day. Set to null to follow the real sun again.
+  var LOCK = { elev: 0, morning: false };   // sun on the horizon, evening
+
   var loc = guessLoc();
   function guessLoc() {
     var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
@@ -79,6 +82,7 @@
 
   function compute() {
     var sp = sunPos(now(), loc.lat, loc.lon), elev = sp.elev, morning = sp.morning;
+    if (LOCK) { elev = LOCK.elev; morning = LOCK.morning; }   // fixed look for now; the ?sun= preview below still overrides it (?hour= does not while locked)
     var q = /[?&]sun=(-?[\d.]+)/.exec(location.search);
     if (q) { elev = parseFloat(q[1]); morning = /side=am/.test(location.search); }
     return {
