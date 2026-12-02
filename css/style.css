@@ -108,16 +108,9 @@ body.modal-open .m-panel { transform: none; }
 .m-meta dt { width: 54px; opacity: .6; }
 #m-desc { font-size: 10.5px; line-height: 1.8; max-width: 44ch; }
 
-/* ---------- atmosphere: tree shadows (textures from your reference photos) ---------- */
-#shadows { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; mix-blend-mode: multiply; --k: 1; }
-#shadows > div {
-  position: absolute; left: -15%; top: -15%; width: 130%; height: 130%;
-  background-position: center; background-size: cover; background-repeat: no-repeat;
-  will-change: transform, opacity; --b: 1;
-}
-/* two canopies at different depths; each sways on its own, so the dapples keep changing shape */
-#sh-a { background-image: url("../assets/ref/tree-a.png"); opacity: calc(.06 * var(--k) * var(--b)); transform-origin: 50% -25%; }
-#sh-b { background-image: url("../assets/ref/tree-b.png"); opacity: calc(.03 * var(--k) * var(--b)); transform-origin: 40% -40%; filter: blur(1.4px); }
+/* ---------- atmosphere: tree shadow (taken from your reference video) ---------- */
+#shadows { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; --k: 1; }
+#sh-a { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; opacity: calc(.25 * var(--k)); filter: url(#sh-alpha) blur(1px); }  /* alpha = how dark; see the #sh-alpha filter in index.html */  /* blur = how soft the leaf edges are */
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
 
 /* ---------- phones ---------- */

@@ -1,41 +1,73 @@
-// Tree shadows cast across the page, built from your reference photos (assets/ref/tree-*.png).
-// Two canopies at different depths sway on their own rhythms, so the dapples swell, shrink
-// and ripple past each other like leaves moving in a light breeze. Strength, length and
-// direction follow the sun (see sky.js): crisp by day, longer and fainter near sunrise and sunset.
+// Tree shadow: your reference video, turned into a looping set of shadow-only frames
+// (assets/shadow/f000.jpg ...). Several different moments of the footage are laid side by side
+// and blended where they meet, so the shadow can be shown zoomed out without repeating.
+// Tweak: ZOOM (smaller = more zoomed out), SPEED (1 = the video's own pace), the opacity and
+// blur in css/style.css.
 (function () {
-  var box = document.getElementById('shadows');
+  var box = document.getElementById('shadows'), cv = document.getElementById('sh-a'), g = cv.getContext('2d');
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var TAU = Math.PI * 2;
+  var N = 52, FPS = 10, SPEED = .7, X = 8, L = N - X;     // the last X frames blend into the start so the loop is seamless
+  var OW = 970, OH = 1080, IN = 14;                        // frame size; border pixels trimmed off
+  var SW = OW - 2 * IN, SH = OH - 2 * IN;                  // usable source area
+  var ZOOM = .85;                                          // size of each piece on screen, relative to the source
+  var COLS = 3, ROWS = 2;
+  var TW = Math.round(SW * ZOOM), TH = Math.round(SH * ZOOM), OVX = Math.round(TW * .38), OVY = Math.round(TH * .38);
+  var imgs = [], loaded = 0;
 
-  var S = window.Sky ? window.Sky.state : { sun: 1, stretch: 1.1, lean: 0 };
-  function onSky(st) { S = st; box.style.setProperty('--k', st.sun.toFixed(3)); }
-  window.addEventListener('sky', function (e) { onSky(e.detail); });
+  cv.width = COLS * TW - (COLS - 1) * OVX; cv.height = ROWS * TH - (ROWS - 1) * OVY;
+  function mk() { var c = document.createElement('canvas'); c.width = TW; c.height = TH; return c.getContext('2d'); }
+  var A = mk(), B = mk(), E = mk();
 
-  // Each layer: sine components [amplitude, period in seconds, phase]. x / y are % of the layer, rot is degrees.
-  var LAYERS = [
-    { el: document.getElementById('sh-a'), s: 1.06,
-      x: [[1.1, 9.3, 0], [1.6, 31, 1.7]], y: [[.5, 11.7, 2.1]], rot: [[.7, 13, .4], [.3, 5.9, 1.3]], br: [.1, 8.1, 0], sc: [.008, 7.7, .6] },
-    { el: document.getElementById('sh-b'), s: 1.08,
-      x: [[1.5, 6.9, 1.1], [1.2, 23, 3.1]], y: [[.7, 9.1, .2]], rot: [[.9, 10.5, 2.2], [.35, 4.7, .2]], br: [.14, 6.3, 2], sc: [.01, 8.9, 1.4] }
-  ];
-
-  function sum(parts, t, g) {
-    var v = 0;
-    for (var i = 0; i < parts.length; i++) v += parts[i][0] * Math.sin(TAU * t / parts[i][1] + parts[i][2]) * (parts[i][1] < 20 ? g : 1);
-    return v;
+  function lerpFrame(ctx, pos) {                           // two neighbouring frames, blended by the fractional position
+    var i = Math.floor(pos), f = pos - i;
+    ctx.globalAlpha = 1; ctx.drawImage(imgs[i], IN, IN, SW, SH, 0, 0, TW, TH);
+    ctx.globalAlpha = f; ctx.drawImage(imgs[Math.min(N - 1, i + 1)], IN, IN, SW, SH, 0, 0, TW, TH);
+    ctx.globalAlpha = 1;
+  }
+  function compose(ctx, tmp, pos) {
+    lerpFrame(ctx, pos);
+    if (pos >= L) {                                        // loop seam
+      lerpFrame(tmp, pos - L); ctx.globalAlpha = (pos - L) / X; ctx.drawImage(tmp.canvas, 0, 0); ctx.globalAlpha = 1;
+    }
+  }
+  function fade(ctx, horizontal, len, total) {             // transparent at the start edge, opaque after `len` px
+    var gr = horizontal ? ctx.createLinearGradient(0, 0, total, 0) : ctx.createLinearGradient(0, 0, 0, total);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(len / total, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+    ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = gr; ctx.fillRect(0, 0, TW, TH);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function render(pos) {
+    g.globalCompositeOperation = 'source-over';
+    for (var j = 0; j < ROWS; j++) for (var i = 0; i < COLS; i++) {
+      var p = X + ((pos - X + (i * 9 + j * 23) % L) % L);   // each piece shows a different moment
+      compose(A, B, p);
+      E.globalCompositeOperation = 'source-over'; E.clearRect(0, 0, TW, TH); E.drawImage(A.canvas, 0, 0);
+      if (i > 0) fade(E, true, OVX, TW);
+      if (j > 0) fade(E, false, OVY, TH);
+      g.drawImage(E.canvas, i * (TW - OVX), j * (TH - OVY));
+    }
   }
 
-  var t0 = performance.now();
+  var S = window.Sky ? window.Sky.state : { sun: 1 };
+  function onSky(st) { box.style.setProperty('--k', st.sun.toFixed(3)); }
+  window.addEventListener('sky', function (e) { onSky(e.detail); });
+  onSky(S);
+
+  var pos = X, last = performance.now(), ready = false, tick = 0;
   function frame(now) {
-    var t = (now - t0) / 1000;
-    var g = .65 + .35 * Math.sin(TAU * t / 29) * Math.sin(TAU * t / 29);   // light gusts: the quick sway swells and eases
-    for (var i = 0; i < LAYERS.length; i++) {
-      var L = LAYERS[i], x = sum(L.x, t, g) + S.lean * (1 - i * .12), y = sum(L.y, t, g);
-      var r = sum(L.rot, t, g) + S.lean * .3, sc = L.s + L.sc[0] * Math.sin(TAU * t / L.sc[1] + L.sc[2]);
-      L.el.style.transform = 'translate(' + x.toFixed(3) + '%,' + y.toFixed(3) + '%) rotate(' + r.toFixed(3) + 'deg) scale(' + sc.toFixed(4) + ',' + (sc * S.stretch).toFixed(4) + ')';
-      L.el.style.setProperty('--b', (1 + L.br[0] * Math.sin(TAU * t / L.br[1] + L.br[2])).toFixed(3));   // dapples gently brighten and deepen
+    if (ready) {
+      var dt = Math.min(.1, (now - last) / 1000); last = now;
+      pos += dt * FPS * SPEED; if (pos >= N - .001) pos = X + (pos - N);
+      if (++tick % 3 === 0) render(pos);                   // ~20 fps is plenty at this softness
     }
     if (!reduce) requestAnimationFrame(frame);
   }
-  onSky(S); frame(performance.now());
+
+  for (var i = 0; i < N; i++) (function (i) {
+    var im = new Image();
+    im.onload = function () { if (++loaded === N) { ready = true; render(pos); } };
+    im.src = 'assets/shadow/f' + String(i).padStart(3, '0') + '.jpg';
+    imgs.push(im);
+  })(i);
+  frame(performance.now());
 })();

@@ -94,7 +94,9 @@
   </div>
 
   <!-- Atmosphere: tree shadows -->
-  <div id="shadows" aria-hidden="true"><div id="sh-a"></div><div id="sh-b"></div></div>
+  <div id="shadows" aria-hidden="true"><canvas id="sh-a"></canvas></div>
+  <!-- turns the shadow frames (dark on white) into black with transparency, so the shadow darkens dark images too -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sh-alpha" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.43 -.43 -.43 0 1.3"/></filter></svg>
 
   <script src="js/data.js"></script>
   <script src="js/shadows.js"></script>
