@@ -110,7 +110,7 @@ body.modal-open .m-panel { transform: none; }
 
 /* ---------- atmosphere: tree shadow (taken from your reference video) ---------- */
 #shadows { position: fixed; inset: 0; z-index: 80; pointer-events: none; overflow: hidden; --k: 1; }
-#sh-a { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; opacity: calc(.25 * var(--k)); filter: url(#sh-alpha) blur(1px); }  /* alpha = how dark; see the #sh-alpha filter in index.html */  /* blur = how soft the leaf edges are */
+#sh-a { position: absolute; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; opacity: calc(.25 * var(--k)); }  /* opacity = how dark; the shadow is made transparent once at load by toAlpha() in js/shadows.js */
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
 
 /* ---------- phones ---------- */
