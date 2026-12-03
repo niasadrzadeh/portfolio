@@ -103,7 +103,7 @@
   window.addEventListener('resize', function () { if (book) book.size(); });
 
   // ---------- carousel: one big row of work you slide through (arrows, swipe, scroll or arrow keys) ----------
-  function buildCarousel(host, srcs, title) {
+  function buildCarousel(host, srcs, title, crops) {
     var el = document.createElement('div'); el.className = 'carousel';
     el.innerHTML = '<div class="c-track"></div><div class="reader-bar"><button type="button" class="r-prev" aria-label="Previous">\u2190</button><span class="r-count"></span><button type="button" class="r-next" aria-label="Next">\u2192</button></div>';
     var track = el.querySelector('.c-track'), count = el.querySelector('.r-count'), items = [], ticking = false;
@@ -111,6 +111,15 @@
       var item = document.createElement('div'), isVideo = /\.(mp4|webm|mov)$/i.test(src), m = document.createElement(isVideo ? 'video' : 'img');
       item.className = 'c-item';
       if (isVideo) { m.muted = true; m.loop = true; m.autoplay = true; m.playsInline = true; m.controls = true; } else { m.alt = title; m.draggable = false; }
+      var cr = crops && Object.keys(crops).filter(function (k) { return src.indexOf(k) >= 0; })[0];
+      if (cr && !isVideo) {                                    // trim [top,right,bottom,left] fractions off an image
+        (function (c, img, it) {
+          var kx = 1 - c[1] - c[3], ky = 1 - c[0] - c[2];
+          it.style.overflow = 'hidden';
+          img.style.cssText = 'height:' + (100 / ky) + '%;margin:-' + (c[0] / ky * 100) + '% 0 0 -' + (c[3] / kx * 100) + '%';
+          img.onload = function () { it.style.aspectRatio = ((img.naturalWidth * kx) / (img.naturalHeight * ky)).toFixed(4); };
+        })(crops[cr], m, item);
+      }
       m.src = src; item.appendChild(m); track.appendChild(item); items.push(item);
     });
     function index() { var best = 0, d = 1e9; items.forEach(function (it, i) { var x = Math.abs(it.offsetLeft - track.scrollLeft); if (x < d) { d = x; best = i; } }); return best; }
@@ -142,12 +151,19 @@
     var g = $('#m-gallery'); g.textContent = ''; book = null;
     modal.classList.toggle('dark', p.theme === 'dark');
     var list = p.images && p.images.length ? p.images : [p.image].filter(Boolean);
-    if (p.book) buildBook(g, p.book, p.title); else if (p.carousel) buildCarousel(g, list, p.title); else list.forEach(function (src) {
+    if (p.book) buildBook(g, p.book, p.title); else if (p.carousel) buildCarousel(g, list, p.title, p.crops); else list.forEach(function (src) {
       var item = document.createElement('div'), isVideo = /\.(mp4|webm|mov)$/i.test(src), el = document.createElement(isVideo ? 'video' : 'img');
       item.className = 'item';
       var fit = function (w, h) { if (w && h) item.style.setProperty('--ar', (w / h).toFixed(4)); };   // each item takes its own proportions
+      var vc = isVideo && p.videoCrop;                       // crop the black margin off a recording and round its corners
+      if (vc) {
+        var kx = 1 - vc[0] - vc[2], ky = 1 - vc[1] - vc[3];
+        item.style.cssText = 'position:relative;overflow:hidden;border-radius:16px;aspect-ratio:1.4';
+        fit = function (w, h) { if (w && h) { var ar = ((w / h) * kx / ky).toFixed(4); item.style.setProperty('--ar', ar); item.style.aspectRatio = ar; } };
+      }
       if (isVideo) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.controls = true; el.onloadedmetadata = function () { fit(el.videoWidth, el.videoHeight); }; }
       else { el.alt = p.title; el.draggable = false; el.onload = function () { fit(el.naturalWidth, el.naturalHeight); }; }
+      if (vc) { el.controls = false; el.style.cssText = 'position:absolute;max-width:none;width:' + (100 / kx) + '%;height:' + (100 / ky) + '%;left:-' + (vc[0] / kx * 100) + '%;top:-' + (vc[1] / ky * 100) + '%'; }
       el.src = src; item.appendChild(el); g.appendChild(item);
     });
     modal.setAttribute('aria-hidden', 'false'); body.classList.add('modal-open');
