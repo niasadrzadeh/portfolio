@@ -124,6 +124,14 @@ body.modal-open .m-panel { transform: none; }
 #modal.dark { --fg: #EDEAE4; --bg: #121213; --veil: rgba(14, 14, 15, .96); --line: rgba(237, 234, 228, .35); color: var(--fg); }
 #modal { transition: opacity .45s ease, background-color .45s ease; }
 
+/* carousel */
+.carousel { --ch: min(72vh, 780px); display: flex; flex-direction: column; gap: 22px; width: 100%; }
+.c-track { position: relative; display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin-right: calc(-1 * var(--pad)); padding-right: var(--pad); }
+.c-track::-webkit-scrollbar { display: none; }
+.c-item { flex: none; height: var(--ch); scroll-snap-align: start; }
+.m-gallery .carousel .c-item img, .m-gallery .carousel .c-item video { display: block; height: 100%; width: auto; max-width: none; }
+.carousel .reader-bar { justify-content: flex-start; }
+
 /* flip-through book */
 .reader { --ph: 600px; display: flex; flex-direction: column; align-items: center; gap: 26px; width: 100%; }
 .book { position: relative; width: calc(var(--ph) * .7048 * 2); height: var(--ph); perspective: 2800px; transition: transform .9s cubic-bezier(.5, 0, .2, 1); }
@@ -169,5 +177,6 @@ body.modal-open .m-panel { transform: none; }
   .m-panel { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 84px var(--pad) 60px; }
   .m-text { position: static; }
   .m-gallery .item { max-width: calc(var(--ar) * 70vh); }
+  .carousel { --ch: 56vh; }
   .facts > div { grid-template-columns: 8.5em 1fr; }
 }

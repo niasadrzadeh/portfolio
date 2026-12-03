@@ -4,13 +4,14 @@
 // - slot: 0-9 = distance from the centre of the void (0 is nearest). Keep it in the same order as this list.
 // - pos: optional, crops the cover to the w x h card; which part of it shows (CSS object-position)
 // - images: everything shown in the pop-up, in order (.jpg / .png / .gif, or .mp4 / .webm / .mov for video)
+// - carousel: true shows the images as one big row you slide through, instead of a grid
 // - book: instead of images, a flip-through book (an even number of single pages, in order)
 // - theme: 'dark' gives that project's pop-up a dark background
 // - desc: the description shown under the year; points: optional extra lines under it
 // - caption: text under the thumbnail in the void ('' = none). Defaults to the title.
 var P = 'assets/projects/';
 window.PROJECTS = [
-  { slug: 'luminary', title: 'Luminary', year: 2026, slot: 0, w: 250, h: 543,
+  { slug: 'luminary', title: 'Luminary', year: 2026, slot: 0, w: 250, h: 543, carousel: true,
     image: P + 'luminary/01-home.png',
     images: [P + 'luminary/01-home.png', P + 'luminary/02-listening.png', P + 'luminary/03-museum-profile.png', P + 'luminary/04-label-text.png', P + 'luminary/05-process.png', P + 'luminary/06-user-journey.jpg'],
     desc: 'App designed with accessibility in mind to provide visually impaired people with better museum experiences. Includes a library of audio guides from diverse sources, as well as an AI scan option. WCAG AAA compliant.' },
