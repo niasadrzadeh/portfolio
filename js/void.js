@@ -73,14 +73,14 @@
   // ---- camera: input moves a TARGET; the view eases toward it so everything has weight ----
   var tgt = { x: 0, y: 0, s: 1 };
   var FEEL = {
-    lagXY: .8,       // seconds for the view to catch up when panning (bigger = heavier)
+    lagXY: .45,       // seconds for the view to catch up when panning (bigger = heavier)
     lagS: 1.0,       // same for zoom
-    drag: .34,       // how much of your hand's movement the world follows (1 = 1:1)
-    wheelPan: .26,   // scroll / trackpad pan sensitivity
+    drag: .6,        // how much of your hand's movement the world follows (1 = 1:1)
+    wheelPan: .55,   // scroll / trackpad pan sensitivity
     wheelZoom: .003, // zoom sensitivity
-    glide: .962,     // momentum kept per 16.7ms after a flick (lower = stops sooner)
-    flick: .75,      // how much of the release speed carries into the glide
-    maxSpeed: 1.4,   // fastest the world can be flung (pixels per ms)
+    glide: .968,     // momentum kept per 16.7ms after a flick (lower = stops sooner)
+    flick: .95,      // how much of the release speed carries into the glide
+    maxSpeed: 2.4,   // fastest the world can be flung (pixels per ms)
     stretch: .28,    // how far zoom can be pulled past its limits (it gets harder the further you go), then springs back
     spring: 4.6,     // zoom spring stiffness (bigger = snappier)
     bounce: .62      // zoom spring damping: 1 = no overshoot, lower = a softer, bouncier settle
@@ -216,7 +216,7 @@
   window.addEventListener('keydown', function (e) {
     if (!active || document.body.classList.contains('modal-open')) return;
     leaveLanding();
-    var step = 110 / tgt.s, vw = stage.clientWidth / 2, vh = stage.clientHeight / 2;
+    var step = 240 / tgt.s, vw = stage.clientWidth / 2, vh = stage.clientHeight / 2;
     if (e.key === 'ArrowLeft') tgt.x -= step; else if (e.key === 'ArrowRight') tgt.x += step;
     else if (e.key === 'ArrowUp') tgt.y -= step; else if (e.key === 'ArrowDown') tgt.y += step;
     else if (e.key === '+' || e.key === '=') { zoomTo(vw, vh, tgt.s * 1.25, false); return; }
