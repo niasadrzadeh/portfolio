@@ -6,13 +6,13 @@
   var projects = window.PROJECTS.filter(function (p) { return p.image; }).sort(function (a, b) { return a.slot - b.slot; });
   var mobileMQ = window.matchMedia('(max-width: 720px)');
 
-  // Where each of the 6 slots sits inside a tile (fractions of tile size).
+  // Where each of the 10 slots sits inside a tile (fractions of tile size).
   // The centre of tile (0,0) is left empty for the landing text.
-  var SLOTS = [[.312, .26], [.791, .29], [.241, .54], [.816, .70], [.04, .74], [.56, .90]];
+  var SLOTS = [[.312, .26], [.791, .29], [.241, .54], [.816, .70], [.04, .74], [.56, .90], [.60, .07], [.03, .33], [.58, .66], [.40, .09]];
 
   var CAP = 28, isM, SL, IS, TW, TH, MIN, MAX, baseScale;
   // Phones get a tall, two-column zig-zag tile instead.
-  var SLOTS_M = [[.27, .07], [.76, .22], [.24, .40], [.76, .56], [.27, .74], [.74, .90]];
+  var SLOTS_M = [[.27, .07], [.76, .22], [.24, .40], [.76, .56], [.27, .74], [.74, .90], [.76, .39], [.26, .57], [.76, .73], [.26, .91]];
   var cam = { x: 0, y: 0, s: 1 };
   var tiles = new Map();
   var active = false, atLanding = false, suppressClick = false, onOpen = function () {}, onEnter = function () {};

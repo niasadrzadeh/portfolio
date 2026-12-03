@@ -64,10 +64,23 @@
   function openProject(slug) {
     var p = projects.find(function (x) { return x.slug === slug; }); if (!p) return;
     lastFocus = document.activeElement;
-    $('#m-img').src = p.image; $('#m-img').alt = p.title;
     $('#m-title').textContent = p.title; $('#m-year').textContent = p.year;
-    $('#m-role').textContent = p.role || ''; $('#m-tools').textContent = p.tools || '';
-    $('#m-desc').textContent = p.desc || '';
+    var d = $('#m-desc'); d.textContent = '';
+    if (p.desc) { var para = document.createElement('p'); para.textContent = p.desc; d.appendChild(para); }
+    if (p.points && p.points.length) {
+      var ul = document.createElement('ul');
+      p.points.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      d.appendChild(ul);
+    }
+    var g = $('#m-gallery'); g.textContent = '';
+    (p.images && p.images.length ? p.images : [p.image].filter(Boolean)).forEach(function (src) {
+      var item = document.createElement('div'), isVideo = /\.(mp4|webm|mov)$/i.test(src), el = document.createElement(isVideo ? 'video' : 'img');
+      item.className = 'item';
+      var fit = function (w, h) { if (w && h) item.style.setProperty('--ar', (w / h).toFixed(4)); };   // each item takes its own proportions
+      if (isVideo) { el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.controls = true; el.onloadedmetadata = function () { fit(el.videoWidth, el.videoHeight); }; }
+      else { el.alt = p.title; el.draggable = false; el.onload = function () { fit(el.naturalWidth, el.naturalHeight); }; }
+      el.src = src; item.appendChild(el); g.appendChild(item);
+    });
     modal.setAttribute('aria-hidden', 'false'); body.classList.add('modal-open');
     modal.scrollTop = 0; $('#m-close').focus({ preventScroll: true });
   }
@@ -79,7 +92,7 @@
   window.Void.onOpen(openProject);
   window.Void.onEnter(function () { setView('void', false, true); });
   $('#m-close').addEventListener('click', function () { closeProject(); });
-  modal.addEventListener('click', function (e) { if (e.target === modal) closeProject(); });
+  modal.addEventListener('click', function (e) { if (e.target === modal || e.target.classList.contains('m-panel')) closeProject(); });
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeProject(); });
 
   route(); booted = true;

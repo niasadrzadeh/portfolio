@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Nia Sadrzadeh</title>
   <meta name="description" content="Portfolio of Nia Sadrzadeh.">
-  <meta name="theme-color" content="#E9E9E7">
+  <meta name="theme-color" content="#F3F1EC">
   <script src="js/sky.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-view="landing">
@@ -23,6 +23,7 @@
   <main id="landing">
     <div class="landing-text">
       <p class="name">NIA SADRZADEH</p>
+      <p class="role">DIGITAL DESIGNER<br>SAN FRANCISCO, CALIFORNIA</p>
       <a href="#about">ABOUT</a>
       <a href="#contact">CONTACT</a>
       <a href="#void" id="enter" class="enter">PAN TO SEE WORK</a>
@@ -61,18 +62,20 @@
   <!-- About -->
   <section id="page-about" class="page" aria-label="About">
     <div class="page-inner">
-      <h1 class="hand">About</h1>
-      <p>Hi, I'm Nia Sadrzadeh. This is placeholder text &mdash; replace it with your own introduction.</p>
-      <p>Say a little about your work, what you care about, and what you're looking for.</p>
+      <h1>ABOUT</h1>
+      <p class="lede">I&rsquo;m a driven design and business student with interdisciplinary experience across creative strategy, branding, and user-centered design. I&rsquo;m skilled in shaping ideas from concept to execution through strong visual instinct, strategic thinking, and clear communication, with a focus on uniqueness, clarity, and impact. I&rsquo;m always curious about how we can use emerging technology and strategies for improvement, and I&rsquo;ve developed proficiency with AI tooling and innovation-led approaches to creative problem solving. As a designer, I&rsquo;m passionate about crafting thoughtful work that connects with people and creates meaningful impact, and I intend to dedicate myself to projects which reflect these values.</p>
     </div>
   </section>
 
   <!-- Contact -->
   <section id="page-contact" class="page" aria-label="Contact">
     <div class="page-inner">
-      <h1 class="hand">Contact</h1>
-      <p><a href="mailto:you@example.com">you@example.com</a></p>
-      <p><a href="#" rel="noopener">Instagram</a><br><a href="#" rel="noopener">LinkedIn</a><br><a href="#" rel="noopener">GitHub</a></p>
+      <h1>CONTACT</h1>
+      <p class="lede">Interested in seeing more? Let&rsquo;s connect.</p>
+      <dl class="facts">
+        <div><dt>EMAIL</dt><dd><a href="mailto:sadrzadeh.n@northeastern.edu">sadrzadeh.n@northeastern.edu</a></dd></div>
+        <div><dt>LINKEDIN</dt><dd><a href="https://www.linkedin.com/in/nia-sadrzadeh" rel="noopener" target="_blank">linkedin.com/in/nia-sadrzadeh</a></dd></div>
+      </dl>
     </div>
   </section>
 
@@ -80,16 +83,12 @@
   <div id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="m-title">
     <button id="m-close" class="pill" type="button">CLOSE</button>
     <div class="m-panel">
-      <div class="m-media"><img id="m-img" alt=""></div>
       <div class="m-text">
-        <h2 id="m-title" class="hand"></h2>
-        <dl class="m-meta">
-          <div><dt>YEAR</dt><dd id="m-year"></dd></div>
-          <div><dt>ROLE</dt><dd id="m-role"></dd></div>
-          <div><dt>TOOLS</dt><dd id="m-tools"></dd></div>
-        </dl>
-        <p id="m-desc"></p>
+        <h2 id="m-title"></h2>
+        <p id="m-year" class="m-year"></p>
+        <div id="m-desc" class="m-desc"></div>
       </div>
+      <div id="m-gallery" class="m-gallery"></div>
     </div>
   </div>
 
