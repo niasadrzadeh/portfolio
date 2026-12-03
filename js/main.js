@@ -183,5 +183,6 @@
     else if (book && body.classList.contains('modal-open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); book.go(e.key === 'ArrowRight' ? 1 : -1); }
   });
 
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);   // always open on the home screen
   route(); booted = true;
 })();
