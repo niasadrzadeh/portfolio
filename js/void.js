@@ -6,13 +6,13 @@
   var projects = window.PROJECTS.filter(function (p) { return p.image; }).sort(function (a, b) { return a.slot - b.slot; });
   var mobileMQ = window.matchMedia('(max-width: 720px)');
 
-  // Where each of the 10 slots sits inside a tile (fractions of tile size).
-  // The centre of tile (0,0) is left empty for the landing text.
-  var SLOTS = [[.312, .26], [.791, .29], [.241, .54], [.816, .70], [.04, .74], [.56, .90], [.60, .07], [.03, .33], [.58, .66], [.40, .09]];
-
+  // Where each project sits in a tile: pixel offsets from the tile's centre, in the same order as the slide deck.
+  // The first project is nearest the centre and each one after it sits further out. The centre itself (the
+  // landing text) stays clear, and every project appears once per tile before anything repeats.
+  var OFF = [[-780, -40], [830, -300], [-80, 660], [880, 380], [-300, -690], [560, -840], [-1330, 430], [1640, -60], [-1130, -760], [1300, 960]];
+  // Phones: one narrow zig-zag column that runs up and down from the centre.
+  var OFF_M = [[-60, -520], [55, 520], [-55, -870], [55, 880], [-55, -1220], [55, 1230], [-55, -1560], [55, 1620], [-55, -1890], [55, 2000]];
   var CAP = 28, isM, SL, IS, TW, TH, MIN, MAX, baseScale;
-  // Phones get a tall, two-column zig-zag tile instead.
-  var SLOTS_M = [[.27, .07], [.76, .22], [.24, .40], [.76, .56], [.27, .74], [.74, .90], [.76, .39], [.26, .57], [.76, .73], [.26, .91]];
   var cam = { x: 0, y: 0, s: 1 };
   var tiles = new Map();
   var active = false, atLanding = false, suppressClick = false, onOpen = function () {}, onEnter = function () {};
@@ -24,8 +24,8 @@
 
   function params() {
     var m = mobileMQ.matches;
-    isM = m; SL = (m ? SLOTS_M : SLOTS).slice(0, projects.length); IS = m ? .75 : 1; TW = m ? 700 : 2000; TH = m ? 1500 : 1450;
-    MIN = m ? .5 : .45; MAX = m ? 1.5 : 1.8;
+    isM = m; SL = (m ? OFF_M : OFF).slice(0, projects.length); IS = m ? .5 : 1; TW = m ? 700 : 3800; TH = m ? 4500 : 2700;
+    MIN = m ? .35 : .3; MAX = m ? 1.5 : 1.8;
     baseScale = m ? 1 : clamp(Math.min(stage.clientWidth / 1440, stage.clientHeight / 1029), .6, 1.6);
   }
 
@@ -34,9 +34,9 @@
     var identity = tx === 0 && ty === 0, hs = hash(tx, ty), r = rng(hs), n = projects.length, out = [];
     SL.forEach(function (f, i) {
       var p = projects[identity ? i : (i + hs % n) % n];
-      var jx = identity ? 0 : (r() - .5) * .05 * TW, jy = identity ? 0 : (r() - .5) * .04 * TH;
+      var jx = identity ? 0 : (r() - .5) * .015 * TW, jy = identity ? 0 : (r() - .5) * .012 * TH;
       var w = p.w * IS, h = p.h * IS;
-      out.push({ p: p, x: tx * TW + f[0] * TW + jx - w / 2, y: ty * TH + f[1] * TH + jy - h / 2, w: w, h: h + CAP });
+      out.push({ p: p, x: tx * TW + TW / 2 + f[0] + jx - w / 2, y: ty * TH + TH / 2 + f[1] + jy - h / 2, w: w, h: h + CAP });
     });
     return out;
   }
@@ -48,7 +48,8 @@
       b.type = 'button'; b.className = 'proj'; b.dataset.slug = p.slug;
       b.setAttribute('aria-label', p.title + ', ' + p.year);
       b.style.left = it.x + 'px'; b.style.top = it.y + 'px'; b.style.width = it.w + 'px';
-      b.innerHTML = '<img src="' + p.image + '" alt="" width="' + it.w + '" height="' + (it.h - CAP) + '" draggable="false" decoding="async">' +
+      b.innerHTML = '<img src="' + p.image + '" alt="" width="' + it.w + '" height="' + (it.h - CAP) + '" draggable="false" decoding="async"' +
+        (p.pos ? ' style="height:' + (it.h - CAP) + 'px;object-fit:cover;object-position:' + p.pos + '"' : '') + '>' +
         (p.caption === '' ? '' : '<span class="cap"><span>' + (p.caption || p.title).toUpperCase() + '</span><span>' + p.year + '</span></span>');
       el.appendChild(b);
     });
@@ -111,7 +112,7 @@
   function reset() {
     tiles.forEach(function (el) { el.remove(); }); tiles.clear();
     params();
-    tgt.x = TW / 2; tgt.y = isM ? TH * .3 : TH / 2; tgt.s = baseScale; vel.x = vel.y = 0;
+    tgt.x = TW / 2; tgt.y = TH / 2; tgt.s = baseScale; vel.x = vel.y = 0;
     snap();
   }
 
@@ -227,7 +228,7 @@
     onOpen: function (fn) { onOpen = fn; },
     onEnter: function (fn) { onEnter = fn; },
     intro: intro,
-    _layout: function (mobile, x0, y0, x1, y1) { var was = isM; isM = mobile; SL = (mobile ? SLOTS_M : SLOTS).slice(0, projects.length); IS = mobile ? .75 : 1; TW = mobile ? 700 : 2000; TH = mobile ? 1500 : 1450; var all = []; for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) all = all.concat(tileItems(x, y)); params(); return all.map(function (i) { return [i.x, i.y, i.w, i.h]; }); },
-    home: function () { grab(); tgt.x = TW / 2; tgt.y = isM ? TH * .3 : TH / 2; tgt.s = baseScale; kick(); }
+    _layout: function (mobile, x0, y0, x1, y1) { var was = isM; isM = mobile; SL = (mobile ? OFF_M : OFF).slice(0, projects.length); IS = mobile ? .5 : 1; TW = mobile ? 700 : 3800; TH = mobile ? 4500 : 2700; var all = []; for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) all = all.concat(tileItems(x, y)); params(); return all.map(function (i) { return [i.x, i.y, i.w, i.h]; }); },
+    home: function () { grab(); tgt.x = TW / 2; tgt.y = TH / 2; tgt.s = baseScale; kick(); }
   };
 })();

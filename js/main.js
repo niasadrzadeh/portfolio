@@ -61,6 +61,47 @@
 
   // ---------- project pop-up ----------
   var modal = $('#modal'), lastFocus = null;
+  // ---------- flip-through book (the zine) ----------
+  // pages: single pages in order, two per sheet (front, back). Click a page, swipe, use the arrows or arrow keys.
+  var book = null;
+  function buildBook(host, pages, title) {
+    var sheets = Math.floor(pages.length / 2), k = 0, busy = 0, swiped = false, x0 = 0;
+    var el = document.createElement('div'); el.className = 'reader';
+    el.innerHTML = '<div class="book" data-pos="start"></div><div class="reader-bar"><button type="button" class="r-prev" aria-label="Previous pages">\u2190</button><span class="r-count"></span><button type="button" class="r-next" aria-label="Next pages">\u2192</button></div>';
+    var bk = el.querySelector('.book'), count = el.querySelector('.r-count'), leaves = [];
+    for (var i = 0; i < sheets; i++) {
+      var lf = document.createElement('div'); lf.className = 'leaf';
+      lf.innerHTML = '<img class="face front" draggable="false"><img class="face back" draggable="false">';
+      var im = lf.querySelectorAll('img'); im[0].src = pages[2 * i]; im[1].src = pages[2 * i + 1];
+      im[0].alt = title + ', page ' + (2 * i + 1); im[1].alt = title + ', page ' + (2 * i + 2);
+      bk.appendChild(lf); leaves.push(lf);
+    }
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function settle() {
+      leaves.forEach(function (lf, i) { lf.style.zIndex = i < k ? i + 1 : sheets - i; lf.classList.toggle('flipped', i < k); });
+      bk.dataset.pos = k === 0 ? 'start' : k === sheets ? 'end' : 'mid';
+      count.textContent = k === 0 ? 'COVER' : k === sheets ? 'BACK COVER' : 'PAGES ' + pad(2 * k) + '\u2013' + pad(2 * k + 1);
+    }
+    function go(d) {
+      var n = k + d; if (n < 0 || n > sheets) return;
+      var lf = leaves[d > 0 ? k : n]; k = n;
+      lf.style.zIndex = sheets + 2;                        // the sheet being turned stays on top while it moves
+      bk.dataset.pos = k === 0 ? 'start' : k === sheets ? 'end' : 'mid';
+      lf.classList.toggle('flipped', d > 0);
+      count.textContent = k === 0 ? 'COVER' : k === sheets ? 'BACK COVER' : 'PAGES ' + pad(2 * k) + '\u2013' + pad(2 * k + 1);
+      clearTimeout(busy); busy = setTimeout(settle, 520);
+    }
+    leaves.forEach(function (lf) { lf.addEventListener('click', function () { if (swiped) { swiped = false; return; } go(lf.classList.contains('flipped') ? -1 : 1); }); });
+    bk.addEventListener('pointerdown', function (e) { x0 = e.clientX; swiped = false; });
+    bk.addEventListener('pointerup', function (e) { var dx = e.clientX - x0; if (Math.abs(dx) > 50) { swiped = true; go(dx < 0 ? 1 : -1); } });
+    el.querySelector('.r-prev').addEventListener('click', function () { go(-1); });
+    el.querySelector('.r-next').addEventListener('click', function () { go(1); });
+    function size() { el.style.setProperty('--ph', Math.max(240, Math.min(window.innerHeight * .74, host.clientWidth / 1.41)).toFixed(0) + 'px'); }
+    host.appendChild(el); size(); settle();
+    book = { go: go, size: size };
+  }
+  window.addEventListener('resize', function () { if (book) book.size(); });
+
   function openProject(slug) {
     var p = projects.find(function (x) { return x.slug === slug; }); if (!p) return;
     lastFocus = document.activeElement;
@@ -72,8 +113,9 @@
       p.points.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
       d.appendChild(ul);
     }
-    var g = $('#m-gallery'); g.textContent = '';
-    (p.images && p.images.length ? p.images : [p.image].filter(Boolean)).forEach(function (src) {
+    var g = $('#m-gallery'); g.textContent = ''; book = null;
+    modal.classList.toggle('dark', p.theme === 'dark');
+    if (p.book) buildBook(g, p.book, p.title); else (p.images && p.images.length ? p.images : [p.image].filter(Boolean)).forEach(function (src) {
       var item = document.createElement('div'), isVideo = /\.(mp4|webm|mov)$/i.test(src), el = document.createElement(isVideo ? 'video' : 'img');
       item.className = 'item';
       var fit = function (w, h) { if (w && h) item.style.setProperty('--ar', (w / h).toFixed(4)); };   // each item takes its own proportions
@@ -93,7 +135,10 @@
   window.Void.onEnter(function () { setView('void', false, true); });
   $('#m-close').addEventListener('click', function () { closeProject(); });
   modal.addEventListener('click', function (e) { if (e.target === modal || e.target.classList.contains('m-panel')) closeProject(); });
-  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeProject(); });
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeProject();
+    else if (book && body.classList.contains('modal-open') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); book.go(e.key === 'ArrowRight' ? 1 : -1); }
+  });
 
   route(); booted = true;
 })();
