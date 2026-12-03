@@ -81,11 +81,13 @@
     glide: .962,     // momentum kept per 16.7ms after a flick (lower = stops sooner)
     flick: .75,      // how much of the release speed carries into the glide
     maxSpeed: 1.4,   // fastest the world can be flung (pixels per ms)
-    stretch: .14     // how far zoom may overshoot its limits before springing back
+    stretch: .28,    // how far zoom can be pulled past its limits (it gets harder the further you go), then springs back
+    spring: 4.6,     // zoom spring stiffness (bigger = snappier)
+    bounce: .62      // zoom spring damping: 1 = no overshoot, lower = a softer, bouncier settle
   };
 
 
-  var vel = { x: 0, y: 0 }, loop = 0, lastNow = 0, anchor = { x: 0, y: 0 }, settleT = 0;
+  var sv = 0, vel = { x: 0, y: 0 }, loop = 0, lastNow = 0, anchor = { x: 0, y: 0 }, settleT = 0;
 
   function apply() {
     var vw = stage.clientWidth, vh = stage.clientHeight;
@@ -99,15 +101,18 @@
       tgt.x -= vel.x * ms / tgt.s; tgt.y -= vel.y * ms / tgt.s;
       var f = Math.pow(FEEL.glide, ms / 16.7); vel.x *= f; vel.y *= f;
     } else { vel.x = vel.y = 0; }
-    var kx = 1 - Math.exp(-dt / FEEL.lagXY), ks = 1 - Math.exp(-dt / FEEL.lagS);
-    cam.x += (tgt.x - cam.x) * kx; cam.y += (tgt.y - cam.y) * kx; cam.s += (tgt.s - cam.s) * ks;
+    var kx = 1 - Math.exp(-dt / FEEL.lagXY);
+    cam.x += (tgt.x - cam.x) * kx; cam.y += (tgt.y - cam.y) * kx;
+    var w = FEEL.spring, ls = Math.log(cam.s), lt = Math.log(tgt.s), steps = 3, h = dt / steps;   // zoom is a spring on log-scale, so it can overshoot a touch
+    for (var q = 0; q < steps; q++) { sv += ((lt - ls) * w * w - 2 * FEEL.bounce * w * sv) * h; ls += sv * h; }
+    cam.s = Math.exp(ls);
     apply();
-    var busy = vel.x || vel.y || Math.abs(tgt.x - cam.x) * cam.s > .05 || Math.abs(tgt.y - cam.y) * cam.s > .05 || Math.abs(tgt.s - cam.s) > .0004;
+    var busy = vel.x || vel.y || Math.abs(tgt.x - cam.x) * cam.s > .05 || Math.abs(tgt.y - cam.y) * cam.s > .05 || Math.abs(tgt.s - cam.s) > .0004 || Math.abs(sv) > .0004;
     if (busy) loop = requestAnimationFrame(tick);
-    else { loop = 0; cam.x = tgt.x; cam.y = tgt.y; cam.s = tgt.s; apply(); }
+    else { loop = 0; sv = 0; cam.x = tgt.x; cam.y = tgt.y; cam.s = tgt.s; apply(); }
   }
-  function snap() { cam.x = tgt.x; cam.y = tgt.y; cam.s = tgt.s; apply(); }
-  function grab() { vel.x = vel.y = 0; tgt.x = cam.x; tgt.y = cam.y; tgt.s = cam.s; clearTimeout(settleT); }
+  function snap() { sv = 0; cam.x = tgt.x; cam.y = tgt.y; cam.s = tgt.s; apply(); }
+  function grab() { sv = 0; vel.x = vel.y = 0; tgt.x = cam.x; tgt.y = cam.y; tgt.s = cam.s; clearTimeout(settleT); }
 
   function reset() {
     tiles.forEach(function (el) { el.remove(); }); tiles.clear();
@@ -124,7 +129,15 @@
     tgt.s = ns; tgt.x = wx - (cx - vw / 2) / ns; tgt.y = wy - (cy - vh / 2) / ns;
     anchor.x = cx; anchor.y = cy; kick();
   }
-  function zoomAt(cx, cy, factor) { zoomTo(cx, cy, tgt.s * factor, true); scheduleSettle(); }
+  // rubber band: past MIN / MAX each extra bit of zoom counts for less, so the limit feels like it pushes back
+  function rubber(z, inverse) {
+    var L = Math.log(1 + FEEL.stretch), lim = z > MAX ? MAX : z < MIN ? MIN : 0;
+    if (!lim) return z;
+    var o = Math.abs(Math.log(z / lim)), sgn = z > MAX ? 1 : -1;
+    o = inverse ? -L * Math.log(Math.max(1e-6, 1 - Math.min(o, L * .999) / L)) : L * (1 - Math.exp(-o / L));
+    return lim * Math.exp(sgn * o);
+  }
+  function zoomAt(cx, cy, factor) { zoomTo(cx, cy, rubber(rubber(tgt.s, true) * factor, false), true); scheduleSettle(); }
   function scheduleSettle() {
     clearTimeout(settleT);
     settleT = setTimeout(function () {
