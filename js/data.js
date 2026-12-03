@@ -49,7 +49,7 @@ window.PROJECTS = [
 
   { slug: 'phantom-bloom', title: 'Phantom Bloom', year: 2026, slot: 4, w: 520, h: 290,
     image: P + 'phantom-bloom/00-cover.jpg',
-    images: [P + 'phantom-bloom/00-cover.jpg', P + 'phantom-bloom/01.jpg', P + 'phantom-bloom/02.jpg', P + 'phantom-bloom/03.jpg', P + 'phantom-bloom/04.jpg'],
+    images: [P + 'phantom-bloom/00-cover.jpg', P + 'phantom-bloom/01.jpg', P + 'phantom-bloom/02.jpg', P + 'phantom-bloom/04.jpg'],
     desc: 'Designed Phantom-themed merchandise using traditional techniques. Photographed local flower market to visualize end result in context.' },
 
   { slug: 'trebellar-rebrand', title: 'Trebellar Rebrand', year: 2026, slot: 5, w: 520, h: 302,

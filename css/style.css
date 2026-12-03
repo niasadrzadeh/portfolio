@@ -28,7 +28,7 @@ a:focus-visible, button:focus-visible { outline: 1px dashed var(--fg); outline-o
 #void.active .proj { cursor: pointer; }
 .proj img { display: block; width: 100%; height: auto; outline: 1px solid var(--fg); outline-offset: -1px; pointer-events: none; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
 .proj:hover img, .proj:focus-visible img { transform: scale(1.02); }
-.cap { display: flex; justify-content: space-between; gap: 12px; margin-top: 7px; font-size: 9px; line-height: 1.2; }
+.cap { display: flex; justify-content: space-between; gap: 12px; margin-top: 9px; font-size: 12px; letter-spacing: .03em; line-height: 1.2; }
 .cap:empty { display: none; }
 body[data-view="list"] #void, body[data-view="about"] #void, body[data-view="contact"] #void { opacity: 0; pointer-events: none; }
 
@@ -165,7 +165,7 @@ body.modal-open .m-panel { transform: none; }
   }
   body[data-view="landing"] #void { opacity: .3; }
   .pill { padding: 5px 11px; font-size: 10px; }
-  .cap { font-size: 8.5px; }
+  .cap { font-size: 10px; }
   .m-panel { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: 84px var(--pad) 60px; }
   .m-text { position: static; }
   .m-gallery .item { max-width: calc(var(--ar) * 70vh); }
